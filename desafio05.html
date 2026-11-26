@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel | Belle Beauty</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #eae5dc; color: #38362f; min-height: 100vh; display: flex; flex-direction: column; }
+    nav, footer { background: #38362f; }
+    main { flex: 1; }
+    .card, .tabela { background: #f8f5ef; border: none; }
+    .btn { background: #555b46; color: white; }
+    .btn:hover { background: #38362f; color: white; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">BELLE BEAUTY</a>
+    <a class="text-white" href="index.html">Início</a>
+  </div>
+</nav>
+
+<main class="container py-5">
+  <h2>Painel administrativo</h2>
+  <div class="alert alert-warning">Confira os pedidos pendentes!</div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card p-3">
+      <h5>Total de pedidos</h5><h2 id="total">0</h2>
+    </div></div>
+    <div class="col-md-4"><div class="card p-3">
+      <h5>Vendas totais</h5><h2 id="vendas">R$ 0,00</h2>
+    </div></div>
+    <div class="col-md-4"><div class="card p-3">
+      <h5>Pendentes</h5><h2 id="pendentes">0</h2>
+    </div></div>
+  </div>
+
+  <div class="d-flex justify-content-between mb-3">
+    <h4>Pedidos</h4>
+    <button class="btn" data-bs-toggle="modal" data-bs-target="#pedido">Novo pedido</button>
+  </div>
+
+  <div class="table-responsive tabela p-3 rounded">
+    <table class="table">
+      <thead>
+        <tr><th>Cliente</th><th>Produto</th><th>Valor</th><th>Status</th><th>Ação</th></tr>
+      </thead>
+      <tbody id="lista"></tbody>
+    </table>
+  </div>
+</main>
+
+<div class="modal fade" id="pedido" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formPedido">
+        <div class="modal-header">
+          <h5>Novo pedido</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input id="cliente" class="form-control mb-3" placeholder="Nome do cliente" required>
+          <input id="produto" class="form-control mb-3" placeholder="Produto" required>
+          <input id="valor" class="form-control mb-3" type="number" min="0.01" step="0.01" placeholder="Valor" required>
+          <select id="status" class="form-select">
+            <option>Pendente</option>
+            <option>Enviado</option>
+            <option>Entregue</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn">Salvar pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer class="text-center text-white p-3">
+  Belle Beauty © 2026
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const exemplos = [
+    { cliente: "Ana", produto: "Gloss Kylie", valor: 172, status: "Entregue" },
+    { cliente: "Mariana", produto: "Blush Rare Beauty", valor: 250, status: "Pendente" },
+    { cliente: "Laura", produto: "Batom MAC", valor: 139, status: "Enviado" },
+    { cliente: "Julia", produto: "Gloss Fenty", valor: 219, status: "Entregue" },
+    { cliente: "Isabela", produto: "Lip Glow Dior", valor: 269, status: "Pendente" }
+  ];
+
+  let extras = JSON.parse(localStorage.getItem("extrasBelle")) || [];
+  let pedidos = [...exemplos, ...extras];
+
+  function atualizar() {
+    lista.innerHTML = "";
+
+    pedidos.forEach((p, i) => {
+      lista.innerHTML += `
+        <tr>
+          <td>${p.cliente}</td>
+          <td>${p.produto}</td>
+          <td>R$ ${Number(p.valor).toFixed(2)}</td>
+          <td>${p.status}</td>
+          <td><button class="btn btn-sm" onclick="excluir(${i})">Excluir</button></td>
+        </tr>`;
+    });
+
+    total.innerText = pedidos.length;
+    vendas.innerText = "R$ " + pedidos.reduce((s, p) => s + Number(p.valor), 0).toFixed(2);
+    pendentes.innerText = pedidos.filter(p => p.status === "Pendente").length;
+  }
+
+  formPedido.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    extras.push({
+      cliente: cliente.value.trim(),
+      produto: produto.value.trim(),
+      valor: Number(valor.value),
+      status: status.value
+    });
+
+    localStorage.setItem("extrasBelle", JSON.stringify(extras));
+    pedidos = [...exemplos, ...extras];
+    atualizar();
+    formPedido.reset();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("pedido")).hide();
+  });
+
+  function excluir(i) {
+    if (i < exemplos.length) {
+      alert("Os pedidos não podem ser excluídos.");
+      return;
+    }
+    extras.splice(i - exemplos.length, 1);
+    localStorage.setItem("extrasBelle", JSON.stringify(extras));
+    pedidos = [...exemplos, ...extras];
+    atualizar();
+  }
+
+  atualizar();
+</script>
+
+</body>
+</html>
